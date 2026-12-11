@@ -82,7 +82,8 @@ produce resultados correctos y los nombres reales aparecen en la salida final.
 
 ## Fase 4 — Empaquetado y mantenimiento
 
-- [ ] Compilación estática y releases para Linux (x86_64, aarch64), Windows y macOS.
+- [x] Compilación estática y release de Linux x86_64 (musl) publicada como v0.1.0.
+- [ ] Releases para Linux aarch64, Windows y macOS.
 - [x] `actualizar.sh`: consulta la última release, verifica el SHA-256, prueba
       que el binario arranca y responde en `/health`, guarda copia del anterior
       y revierte si el nuevo falla.
@@ -94,7 +95,7 @@ produce resultados correctos y los nombres reales aparecen en la salida final.
       streaming partido entre chunks y `tool_use`.
 - [x] Licencia MIT (`LICENSE`).
 - [x] README breve de instalación.
-- [ ] `VERSION` y tags gestionados por este repo.
+- [x] `VERSION` y tags gestionados por este repo (v0.1.0).
 
 **Aceptación:** instalar en una máquina limpia sin Rust ni dependencias y
 arrancar con un solo comando.

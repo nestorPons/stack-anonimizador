@@ -88,6 +88,35 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
+## Ver el tráfico hacia el LLM
+
+`scripts/llm-falso.py` hace de proveedor: imprime cada petición que recibe y
+devuelve una respuesta que repite el primer seudónimo, para comprobar la vuelta.
+
+```bash
+# Terminal 1: proveedor falso que imprime el cuerpo
+python3 scripts/llm-falso.py 9999
+
+# Terminal 2: proxy apuntando al proveedor falso
+cat > /tmp/prueba.toml <<'EOF'
+[servidor]
+puerto = 8899
+upstream = "http://127.0.0.1:9999"
+proveedor = "anthropic"
+EOF
+./target/release/anonimizador --config /tmp/prueba.toml
+
+# Terminal 3: petición con datos personales
+curl -s http://127.0.0.1:8899/v1/messages \
+  -H 'content-type: application/json' \
+  -d '{"model":"claude","max_tokens":64,"messages":[{"role":"user","content":"maria@example.com, NIF 12345678Z, IBAN ES91 2100 0418 4502 0005 1332"}]}'
+```
+
+En la terminal 1 se ve exactamente lo que saldría hacia el LLM (seudónimos); en
+la 3, la respuesta con los datos reales restaurados. Los nombres sueltos en
+texto libre solo se sustituyen si están en los diccionarios de `config.toml`.
+
+
 ## Compilar releases
 
 `scripts/compilar-release.sh` compila el target actual (o los que se le pasen)
