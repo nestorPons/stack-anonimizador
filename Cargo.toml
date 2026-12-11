@@ -1,0 +1,38 @@
+[package]
+name = "stack-anonimizador"
+version = "0.1.0"
+edition = "2021"
+description = "Proxy local que anonimiza datos personales hacia el LLM y los restaura de vuelta."
+license = "MIT"
+
+[[bin]]
+name = "anonimizador"
+path = "src/main.rs"
+
+[lib]
+name = "stack_anonimizador"
+path = "src/lib.rs"
+
+[dependencies]
+aho-corasick = "1"
+axum = "0.8"
+hyper = { version = "1", features = ["server", "http1"] }
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+toml = "0.8"
+zeroize = "1"
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

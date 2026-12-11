@@ -1,0 +1,44 @@
+[servidor]
+puerto      = 8787
+upstream    = "https://api.anthropic.com"
+proveedor   = "anthropic"
+max_body_mb = 32
+timeout_s   = 300
+
+[sesion]
+ttl_horas = 8
+
+[politica]
+imagenes       = "bloquear"
+email_generico = "pasar"
+
+[tipos]
+persona_nombre = "seudonimo"
+email          = "seudonimo"
+telefono       = "seudonimo"
+direccion      = "seudonimo"
+nif            = "seudonimo"
+nie            = "seudonimo"
+iban           = "seudonimo"
+tarjeta        = "seudonimo"
+ss             = "seudonimo"
+matricula      = "seudonimo"
+cliente_final  = "seudonimo"
+autonomo       = "seudonimo"
+secreto        = "bloquear"
+empresa        = "pasar"
+importe        = "pasar"
+fecha          = "pasar"
+url_publica    = "pasar"
+
+[seudonimos]
+modo = "etiqueta"
+
+[diccionarios]
+clientes_finales = []
+nombres          = []
+apellidos        = []
+
+[ner]
+activo = false
+modelo = ""
