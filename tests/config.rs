@@ -58,3 +58,22 @@ fn tamano_de_body_en_bytes() {
     let config = Config::default();
     assert_eq!(config.max_body_bytes(), 32 * 1024 * 1024);
 }
+
+#[test]
+fn ner_activo_se_valida_segun_la_feature() {
+    let config: Config = toml::from_str("[ner]\nactivo = true\n").unwrap();
+    let err = config.validate().unwrap_err().to_string();
+    if cfg!(feature = "ner") {
+        assert!(err.contains("modelo"), "{err}");
+    } else {
+        assert!(err.contains("features ner"), "{err}");
+    }
+}
+
+#[test]
+fn ner_por_defecto_esta_apagado() {
+    let config = Config::default();
+    assert!(!config.ner.activo);
+    assert_eq!(config.ner.umbral, 0.5);
+    assert_eq!(config.ner.etiquetas, vec!["PER".to_string()]);
+}

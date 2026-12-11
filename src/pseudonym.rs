@@ -4,15 +4,18 @@ use crate::config::{Accion, Config, ModoSeudonimo};
 use crate::detect::{detect_all, Detectores, Kind};
 use crate::session::Sesion;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AnonError {
     Bloqueado(Kind),
+    /// Una capa de detección no pudo analizar el texto (fallo cerrado).
+    Deteccion(String),
 }
 
 impl AnonError {
-    pub fn tipo(self) -> &'static str {
+    pub fn tipo(&self) -> Option<&'static str> {
         match self {
-            AnonError::Bloqueado(kind) => kind.code(),
+            AnonError::Bloqueado(kind) => Some(kind.code()),
+            AnonError::Deteccion(_) => None,
         }
     }
 }
@@ -27,6 +30,7 @@ impl std::fmt::Display for AnonError {
                     kind.code()
                 )
             }
+            AnonError::Deteccion(msg) => write!(f, "no se pudo analizar el contenido: {msg}"),
         }
     }
 }
@@ -40,7 +44,7 @@ pub fn anonimizar(
     detectores: &Detectores,
     sesion: &mut Sesion,
 ) -> Result<String, AnonError> {
-    let spans = detect_all(text, cfg, detectores);
+    let spans = detect_all(text, cfg, detectores).map_err(|e| AnonError::Deteccion(e.0))?;
     if spans.is_empty() {
         return Ok(text.to_string());
     }
@@ -328,7 +332,7 @@ mod tests {
             &mut sesion,
         )
         .unwrap_err();
-        assert_eq!(err.tipo(), "SECRETO");
+        assert_eq!(err.tipo(), Some("SECRETO"));
         assert!(!err.to_string().contains("hunter2"));
     }
 

@@ -38,7 +38,15 @@ Cada tipo tiene una acción en `config.toml`: `seudonimo`, `pasar` o `bloquear`
    conocidos, nombres propios frecuentes, apellidos. Se cargan desde ficheros
    locales indicados en config.
 4. **NER local opcional** (fase 5, feature `ner`): nombres de persona y
-   direcciones en texto libre.
+   direcciones en texto libre. Falla cerrado: si está activo y no puede
+   inferir, la petición se rechaza. Solo añade tramos; nunca quita los de las
+   capas anteriores.
+   - Modelo ONNX de clasificación de tokens (BERT español).
+   - Ventanas de `max_tokens` con los tokens especiales del modelo.
+   - Umbral de confianza por softmax (`ner.umbral`).
+   - `B-`/`I-` se agrupan en un tramo; un `I-` sin `B-` inicia tramo.
+   - Se recorta puntuación en los bordes y se unen tramos contiguos del mismo
+     tipo separados solo por espacios.
 
 ## Reconocedores (fase 1 y 2)
 

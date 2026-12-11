@@ -117,6 +117,42 @@ la 3, la respuesta con los datos reales restaurados. Los nombres sueltos en
 texto libre solo se sustituyen si están en los diccionarios de `config.toml`.
 
 
+## NER local (opcional)
+
+Detecta nombres de persona (y direcciones, si se activan) en texto libre con un
+modelo ONNX. No va en el binario por defecto: se compila con la feature `ner`,
+que es Rust puro y mantiene el binario estático.
+
+```bash
+scripts/descargar-modelo-ner.sh        # ~/.local/share/stack-anonimizador/ner
+cargo build --release --features ner
+```
+
+Configuración mínima:
+
+```toml
+[ner]
+activo = true
+modelo = "/home/tu-usuario/.local/share/stack-anonimizador/ner/modelo.onnx"
+tokenizer = "/home/tu-usuario/.local/share/stack-anonimizador/ner/tokenizer.json"
+configuracion = "/home/tu-usuario/.local/share/stack-anonimizador/ner/config.json"
+etiquetas = ["PER"]
+max_tokens = 128
+```
+
+- Solo **añade** tramos: nunca quita los de regex, checksums o diccionarios.
+- Si el modelo no carga o la inferencia falla, la petición se rechaza.
+- `etiquetas = ["PER"]` cubre nombres sin tocar topónimos públicos. Añade `LOC`
+  o `ADDRESS_ES` para direcciones.
+- Requiere el binario compilado con `--features ner`; si `ner.activo = true` y
+  la feature no está, el proceso no arranca.
+
+Prueba con modelo real (se omite si no hay modelo):
+
+```bash
+NER_MODEL_DIR=~/.local/share/stack-anonimizador/ner cargo test --features ner --test ner
+```
+
 ## Compilar releases
 
 `scripts/compilar-release.sh` compila el target actual (o los que se le pasen)

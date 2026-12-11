@@ -52,9 +52,34 @@ nombres          = []
 apellidos        = []
 
 [ner]
-activo = false     # requiere compilar con --features ner (fase 5)
-modelo = ""
+# Capa opcional de nombres y direcciones en texto libre.
+# Requiere compilar con --features ner y descargar el modelo:
+#   scripts/descargar-modelo-ner.sh
+activo = false
+modelo = ""         # ruta al .onnx
+tokenizer = ""      # ruta al tokenizer.json
+configuracion = ""  # ruta al config.json del modelo (id2label)
+umbral = 0.5        # probabilidad mínima (0, 1]
+max_tokens = 128    # ventana fija de inferencia
+etiquetas = ["PER"] # etiquetas que se anonimizan
 ```
+
+## NER local
+
+- Es una capa **adicional**: solo añade tramos y nunca elimina los de regex,
+  checksums o diccionarios.
+- `ner.activo = true` exige compilar con `--features ner`; si no, el proceso no
+  arranca. También exige `modelo`, `tokenizer` y `configuracion`.
+- El modelo no se versiona. `scripts/descargar-modelo-ner.sh` lo deja en
+  `~/.local/share/stack-anonimizer/ner/` y verifica su SHA-256.
+- Si el modelo no carga o la inferencia falla, la petición se rechaza (fallo
+  cerrado). No hay degradación silenciosa.
+- Etiquetas reconocidas: `PER`, `PERSON_NAME`, `LOC`, `ADDRESS_ES`, `EMAIL`,
+  `PHONE_ES`, `DNI`, `NIE`, `NIF`, `CIF`, `IBAN_ES`, `NUSS`,
+  `VEHICLE_PLATE_ES`, `CREDIT_CARD`. Cualquier otra se ignora.
+- `etiquetas = ["PER"]` por defecto: cubre nombres y no toca topónimos
+  públicos. Añade `LOC` o `ADDRESS_ES` si quieres cubrir direcciones.
+
 
 ## Reglas
 

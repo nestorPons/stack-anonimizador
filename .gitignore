@@ -1,3 +1,7 @@
 /target
 /config.toml
 /dist
+
+# Modelos NER: viven fuera del repo (scripts/descargar-modelo-ner.sh)
+*.onnx
+*.onnx.part

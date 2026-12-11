@@ -5,9 +5,21 @@ edition = "2021"
 description = "Proxy local que anonimiza datos personales hacia el LLM y los restaura de vuelta."
 license = "MIT"
 
+[features]
+# NER local opcional. Requiere un modelo ONNX externo (ver `[ner]` en la config).
+ner = ["dep:tract-onnx", "dep:tokenizers", "dep:tract-linalg"]
+
 [[bin]]
 name = "anonimizador"
 path = "src/main.rs"
+
+[[example]]
+name = "inspeccionar-onnx"
+required-features = ["ner"]
+
+[[example]]
+name = "ner-spike"
+required-features = ["ner"]
 
 [lib]
 name = "stack_anonimizador"
@@ -25,6 +37,11 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal
 tokio-stream = { version = "0.1", features = ["sync"] }
 toml = "0.8"
 zeroize = "1"
+
+# Feature `ner`
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"], optional = true }
+tract-onnx = { version = "0.23", optional = true }
+tract-linalg = { version = "0.23", features = ["multithread-mm"], optional = true }
 
 [dev-dependencies]
 http-body-util = "0.1"

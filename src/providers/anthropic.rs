@@ -235,6 +235,7 @@ impl From<crate::pseudonym::AnonError> for ErrorProveedor {
     fn from(value: crate::pseudonym::AnonError) -> Self {
         match value {
             crate::pseudonym::AnonError::Bloqueado(kind) => ErrorProveedor::Bloqueado(kind),
+            crate::pseudonym::AnonError::Deteccion(msg) => ErrorProveedor::Cerrado(msg),
         }
     }
 }

@@ -20,12 +20,23 @@ use crate::config::{Config, EmailGenerico};
 /// Detectores con estado (diccionarios cargados al arrancar).
 pub struct Detectores {
     pub diccionarios: diccionarios::Diccionarios,
+    #[cfg(feature = "ner")]
+    pub ner: Option<crate::ner::Ner>,
 }
 
 impl Detectores {
     pub fn cargar(cfg: &Config) -> Result<Self, String> {
+        #[cfg(feature = "ner")]
+        let ner = if cfg.ner.activo {
+            Some(crate::ner::Ner::cargar(cfg)?)
+        } else {
+            None
+        };
+
         Ok(Self {
             diccionarios: diccionarios::Diccionarios::cargar(cfg)?,
+            #[cfg(feature = "ner")]
+            ner,
         })
     }
 
@@ -34,6 +45,8 @@ impl Detectores {
         Self {
             diccionarios: diccionarios::Diccionarios::cargar(&Config::default())
                 .expect("sin diccionarios"),
+            #[cfg(feature = "ner")]
+            ner: None,
         }
     }
 }
@@ -114,8 +127,26 @@ impl Span {
     }
 }
 
+/// Error de una capa de detección (por ejemplo, el NER no pudo inferir).
+///
+/// El mensaje nunca contiene valores del texto.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ErrorDeteccion(pub String);
+
+impl std::fmt::Display for ErrorDeteccion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for ErrorDeteccion {}
+
 /// Devuelve los tramos a tratar, sin solapes y ordenados por posición.
-pub fn detect_all(text: &str, cfg: &Config, detectores: &Detectores) -> Vec<Span> {
+pub fn detect_all(
+    text: &str,
+    cfg: &Config,
+    detectores: &Detectores,
+) -> Result<Vec<Span>, ErrorDeteccion> {
     let mut spans = Vec::new();
     spans.extend(email::detect(text));
     spans.extend(telefono::detect(text));
@@ -128,6 +159,11 @@ pub fn detect_all(text: &str, cfg: &Config, detectores: &Detectores) -> Vec<Span
     spans.extend(secreto::detect(text));
     spans.extend(url_params::detect(text));
     spans.extend(detectores.diccionarios.detectar(text));
+
+    #[cfg(feature = "ner")]
+    if let Some(ner) = &detectores.ner {
+        spans.extend(ner.detectar(text).map_err(ErrorDeteccion)?);
+    }
 
     // Emails genéricos: se pueden dejar pasar por política.
     if cfg.politica.email_generico == EmailGenerico::Pasar {
@@ -144,7 +180,7 @@ pub fn detect_all(text: &str, cfg: &Config, detectores: &Detectores) -> Vec<Span
         });
     }
 
-    resolve(spans)
+    Ok(resolve(spans))
 }
 
 /// Resuelve solapes: gana el más largo; a igual longitud, la prioridad.
@@ -206,6 +242,7 @@ mod integracion {
         let detectores = Detectores::vacio();
         let text = "NSS 281234567840, matrícula 1234 BCD, Calle Mayor 5, 28001 Madrid";
         let kinds: Vec<Kind> = detect_all(text, &cfg, &detectores)
+            .unwrap()
             .into_iter()
             .map(|s| s.kind)
             .collect();
@@ -219,7 +256,7 @@ mod integracion {
         let cfg = Config::default();
         let detectores = Detectores::vacio();
         let text = "https://ejemplo.com/a?token=abc123";
-        let spans = detect_all(text, &cfg, &detectores);
+        let spans = detect_all(text, &cfg, &detectores).unwrap();
         assert!(spans.iter().any(|s| s.kind == Kind::Secreto));
     }
 }

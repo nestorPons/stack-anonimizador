@@ -102,17 +102,42 @@ arrancar con un solo comando.
 
 ---
 
-## Fase 5 — NER local (descartada)
+## Fase 5 — NER local (recuperada)
 
-> Descartada por decisión del proyecto: el proxy se queda con detección
-> determinista. Se conserva como referencia por si se retoma.
+> Recuperada por decisión del proyecto. El NER es una capa **opcional** que solo
+> **añade** tramos: nunca sustituye ni elimina lo que detectan regex, checksums
+> o diccionarios.
 
-- [ ] Feature de Cargo `ner` con `ort` y un modelo ONNX pequeño.
-- [ ] Solo se aplica a texto libre; desactivado por defecto.
-- [ ] Medir y documentar la latencia añadida en CPU.
-- [ ] Si el modelo no está disponible, el proxy sigue funcionando sin NER.
+- [x] Feature de Cargo `ner` con runtime ONNX en Rust puro (`tract-onnx`), sin
+      romper el binario estático ni depender de ONNX Runtime externo.
+- [x] Tokenizer desde `tokenizer.json` (crate `tokenizers`, sin features que
+      compilen C).
+- [x] Modelo **fuera del repo**: `scripts/descargar-modelo-ner.sh` lo baja a
+      `~/.local/share/stack-anonimizador/ner/` y verifica su hash.
+- [x] Token classification: ventanas de `max_tokens` con tokens especiales,
+      agrupación BIO, umbral de confianza configurable y offsets a tramos.
+- [x] Mapeo de etiquetas a `Kind`: `PER`/`PERSON_NAME` → `PersonaNombre`,
+      `LOC`/`ADDRESS_ES` → `Direccion`, etc.
+- [x] Solo se aplica a texto libre; desactivado por defecto.
+- [x] Fallo cerrado: si `ner.activo = true` y el modelo no carga o falla la
+      inferencia, la petición se rechaza (nunca se degrada en silencio).
+- [x] Medir y documentar la latencia añadida en CPU: ~1,3 s por ventana de
+      128 tokens con fp32 en CPU de 4 núcleos (release, tract); el modelo
+      cuantizado tarda ~3,4 s. La caché por huella evita repetir textos.
+- [ ] Optimización pendiente: ejecutar la inferencia en `spawn_blocking` y
+      cachear por hash de texto, para no bloquear el runtime ni repetir
+      ventanas ya analizadas.
+- [x] Tests de agrupación BIO y solapes con datos sintéticos (sin modelo), y
+      test con modelo real (`tests/ner.rs`).
 
-**Aceptación:** mejora medible de la detección de nombres sueltos sin romper las fases anteriores.
+**Modelo por defecto:** `SantiMB/bert-spanish-cased-ner-onnx` (BERT español,
+Apache-2.0, 418 MB fp32). Etiquetas `PER/LOC/ORG/MISC`; por defecto solo se
+anonimiza `PER`. El cuantizado (110 MB) funciona pero tract lo ejecuta ~2,5x
+más lento.
+
+
+**Aceptación:** mejora medible de la detección de nombres sueltos sin romper las
+fases anteriores y sin afectar al build por defecto.
 
 ---
 

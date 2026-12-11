@@ -40,5 +40,12 @@ nombres          = []
 apellidos        = []
 
 [ner]
+# Capa opcional. Requiere compilar con --features ner y descargar el modelo:
+#   scripts/descargar-modelo-ner.sh
 activo = false
-modelo = ""
+modelo = ""         # ruta al .onnx
+tokenizer = ""      # ruta al tokenizer.json
+configuracion = ""  # ruta al config.json del modelo
+umbral = 0.5
+max_tokens = 128
+etiquetas = ["PER"] # etiquetas del modelo que se anonimizan

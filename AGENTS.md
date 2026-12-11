@@ -57,8 +57,9 @@ Anonimizar lo que se envía al LLM y des-anonimizar lo que se recibe. Nada más.
 - `regex` (patrones), `aho-corasick` (diccionarios).
 - `zeroize` para limpiar valores sensibles de memoria al cerrar la sesión.
 - Tabla de sesión en memoria con TTL (`moka` o `HashMap` + expiración propia).
-- NER local (`ort` + ONNX) es **opcional**, detrás de una feature de Cargo
-  (`--features ner`), apagada por defecto. No lo implementes hasta la fase 5.
+- NER local (`tract-onnx`, Rust puro) es **opcional**, detrás de una feature de
+  Cargo (`--features ner`), apagada por defecto. El modelo vive fuera del repo
+  (`scripts/descargar-modelo-ner.sh`). Fase 5.
 - Evita añadir dependencias nuevas sin necesidad. Cada una debe justificarse.
 
 ## Estructura prevista

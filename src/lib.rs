@@ -2,6 +2,8 @@
 
 pub mod config;
 pub mod detect;
+#[cfg(feature = "ner")]
+pub mod ner;
 pub mod providers;
 pub mod proxy;
 pub mod pseudonym;

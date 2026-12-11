@@ -216,11 +216,36 @@ pub struct Diccionarios {
     pub apellidos: Vec<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Ner {
     pub activo: bool,
+    /// Ruta al modelo `.onnx`.
     pub modelo: String,
+    /// Ruta al `tokenizer.json`.
+    pub tokenizer: String,
+    /// Ruta al `config.json` del modelo (contiene `id2label`).
+    pub configuracion: String,
+    /// Probabilidad mínima para aceptar una etiqueta.
+    pub umbral: f32,
+    /// Longitud fija de la ventana de inferencia (incluye tokens especiales).
+    pub max_tokens: usize,
+    /// Etiquetas del modelo que se anonimizan (p. ej. `["PER"]`).
+    pub etiquetas: Vec<String>,
+}
+
+impl Default for Ner {
+    fn default() -> Self {
+        Self {
+            activo: false,
+            modelo: String::new(),
+            tokenizer: String::new(),
+            configuracion: String::new(),
+            umbral: 0.5,
+            max_tokens: 128,
+            etiquetas: vec!["PER".to_string()],
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -274,10 +299,34 @@ impl Config {
             ));
         }
         if self.ner.activo {
-            return Err(ConfigError(
-                "ner.activo = true requiere la feature `ner`, que todavía no está implementada (fase 5)"
-                    .into(),
-            ));
+            if !cfg!(feature = "ner") {
+                return Err(ConfigError(
+                    "ner.activo = true requiere compilar con --features ner".into(),
+                ));
+            }
+            if self.ner.modelo.is_empty()
+                || self.ner.tokenizer.is_empty()
+                || self.ner.configuracion.is_empty()
+            {
+                return Err(ConfigError(
+                    "ner.activo requiere modelo, tokenizer y configuracion".into(),
+                ));
+            }
+            if !(0.0..=1.0).contains(&self.ner.umbral) || self.ner.umbral == 0.0 {
+                return Err(ConfigError(
+                    "ner.umbral debe estar entre 0 (exclusivo) y 1".into(),
+                ));
+            }
+            if !(8..=512).contains(&self.ner.max_tokens) {
+                return Err(ConfigError(
+                    "ner.max_tokens debe estar entre 8 y 512".into(),
+                ));
+            }
+            if self.ner.etiquetas.is_empty() {
+                return Err(ConfigError(
+                    "ner.etiquetas no puede estar vacío si ner.activo = true".into(),
+                ));
+            }
         }
         Ok(())
     }
