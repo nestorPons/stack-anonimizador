@@ -22,7 +22,7 @@ Anonimizar lo que se envía al LLM y des-anonimizar lo que se recibe. Nada más.
 ### Lo que este proyecto NO hace (no lo añadas aunque parezca útil)
 
 - No escribe logs de auditoría, ni documentación, ni ficheros `.md` de seguimiento.
-  Eso lo gestiona `stack-docs` (https://github.com/nestorPons/stack-docs). Este
+  Eso lo gestiona `stack-docs` (`tools/docs` en este monorepo). Este
   proyecto no sabe que existe.
 - No decide permisos, confirmaciones humanas, ni qué comandos se ejecutan. Eso es del harness.
 - No persiste nada: las equivalencias viven solo en memoria y solo durante la sesión.
